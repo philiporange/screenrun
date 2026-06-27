@@ -35,7 +35,7 @@ def usage():
 def main(args=None):
     '''Main entry point for the package.'''
 
-    sceenrun = ScreenRun()
+    screenrun = ScreenRun()
 
     # Parse arguments
     args = args or sys.argv[1:]
@@ -66,23 +66,23 @@ def main(args=None):
 
     # Execute function
     if function == 'execute':
-        sceenrun.execute(cmd, name=name)
+        screenrun.execute(cmd, name=name)
 
     elif function == 'file':
         path = cmd
-        sceenrun.execute_file(path)
+        screenrun.execute_file(path)
 
     elif function == 'persist':
-        sceenrun.persist(cmd, name=name)
+        screenrun.persist(cmd, name=name)
 
     elif function == 'cron':
-        sceenrun.persist(cmd, name=name, timeout=59)
+        screenrun.persist(cmd, name=name, timeout=59)
 
     elif function == 'restart':
-        sceenrun.restart(cmd, name=name)
+        screenrun.restart(cmd, name=name)
 
     elif function == 'check':
-        result = sceenrun.check(cmd=cmd, name=name)
+        result = screenrun.check(cmd=cmd, name=name)
 
         msg = 'Running' if result else 'Not running'
         print(msg)
@@ -90,14 +90,14 @@ def main(args=None):
         return 0 if result else 1  # Return 0 if running, 1 if not
 
     elif function == 'kill':
-        result = sceenrun.kill(cmd=cmd, name=name)
+        result = screenrun.kill(cmd=cmd, name=name)
 
         if result is False:
             sys.stderr.write('Cound not kill session')
             sys.exit(1)
 
     elif function == 'list':
-        results = sceenrun.list()
+        results = screenrun.list()
         for name in results:
             print(name)
 
