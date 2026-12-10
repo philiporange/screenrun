@@ -1,0 +1,26 @@
+{
+  "name": "screenrun",
+  "short_description": "Keep a command running forever in a GNU Screen session using a single cron job, with a CLI and Python API to start, check, restart and kill it.",
+  "long_description": "screenrun is a small process manager built on GNU Screen. It launches shell commands inside detached, named Screen sessions, checks whether a session is alive, and restarts it when it is not. A cron entry that runs `screenrun cron` every minute keeps a command alive indefinitely, since each invocation supervises the session for about a minute. It can also start many named commands from a plain text file, and is available both as a command line tool and as a Python class.",
+  "keywords": ["screen", "process-management", "cron", "supervisor", "cli-tool", "daemon", "keepalive", "sessions", "python-library", "devops"],
+  "primary_language": "python",
+  "languages": ["python"],
+  "frameworks": [],
+  "modules": [
+    {
+      "name": "ScreenRun",
+      "path": "src/screenrun/screenrun.py",
+      "description": "Defines the ScreenRun class that starts, checks, persists, restarts, kills and lists commands running in named Screen sessions."
+    },
+    {
+      "name": "CLI",
+      "path": "src/screenrun/__main__.py",
+      "description": "Command line entry point that parses the subcommand and --name option and dispatches to the ScreenRun methods."
+    },
+    {
+      "name": "Package init",
+      "path": "src/screenrun/__init__.py",
+      "description": "Exposes the ScreenRun class in the package namespace."
+    }
+  ]
+}
