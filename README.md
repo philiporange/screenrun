@@ -1,75 +1,79 @@
 # ScreenRun
 
-ScreenRun is a simple process management tool that allows you to keep a process running forever just by adding a single cron job. It utilizes Screen sessions to manage and monitor your processes, making it easy to start, stop, and restart them.
+ScreenRun is a lightweight process management tool built on GNU Screen. It runs shell commands in detached, named Screen sessions so you can start, check, restart, stop, and keep processes alive from a single cron entry or Python script.
 
-# Installation
-
-To install ScreenRun, run the following command:
+## Installation
 
 ```bash
 pip install screenrun
-
 ```
 
-# Usage
+Requires Python 3, GNU `screen`, and `grep` on `PATH`. There are no third-party Python dependencies.
 
-You can use ScreenRun via the command line or in Python scripts.
-
-## Command Line
+On macOS, the bundled `screen` is outdated. Install a current GNU Screen with Homebrew:
 
 ```bash
-# Start a new Screen session with the given name and command
-> screenrun execute --name nap sleep 60
-
-# List all running Screen sessions
-> screenrun list
-nap
-
-# Kill a running Screen session by its name
-> screenrun kill --name nap
-
-# Keep a command running indefinitely using the persist option
-> screenrun persist --name nap sleep 60
-
-# Start a command in a Screen session if it's not already running
-> screenrun persist --name nap sleep 60
-
+brew install screen
 ```
 
-## Add to cron
+## Quick Start
 
-To ensure your command keeps running, add the following line to your cron configuration:
+### Command Line
 
 ```bash
-* * * * * screenrun cron sleep 60
+# Start a new Screen session with a name and command
+screenrun execute --name nap sleep 60
 
+# List running Screen sessions
+screenrun list
+
+# Check whether a session is running (exits 0 if running, 1 otherwise)
+screenrun check --name nap
+
+# Start a session only if it is not already running
+screenrun persist --name nap sleep 60
+
+# Restart a session
+screenrun restart --name nap sleep 60
+
+# Stop a session
+screenrun kill --name nap
 ```
 
-## Python
+### Keep Alive with Cron
 
-You can also use ScreenRun in your Python scripts:
+Add a per-minute cron entry to monitor and restart a command whenever it exits:
+
+```bash
+* * * * * screenrun cron --name myjob sleep 60
+```
+
+`screenrun cron` checks once per second for ~59 seconds and restarts the session if it stops.
+
+### Batch File
+
+Start multiple named sessions from a text file (`name command args...`, one per line):
+
+```bash
+screenrun file jobs.txt
+```
+
+### Python
 
 ```python
 from screenrun import ScreenRun
 
-screenrun = ScreenRun()
-
-screenrun.execute('sleep 60')
-
+sr = ScreenRun()
+sr.execute('sleep 60', name='nap')
+sr.check(name='nap')
+sr.kill(name='nap')
 ```
 
-# Warning for macOS Users
+See [USAGE.md](USAGE.md) for the full CLI reference, ScreenRun file format, Python API, and troubleshooting.
 
-On macOS, the default version of "Screen" is outdated. For ScreenRun to work properly, you need to install the latest GNU version of Screen. You can do this using Homebrew:
+## Project Structure
 
-```bash
-brew install screen
-
-```
-
-Please note that this requires [Homebrew](https://brew.sh/) to be installed on your system. If you don't have Homebrew installed, follow the [installation instructions](https://brew.sh/) before running the above command.
-
-
-# License
-
-Creative Commons Zero v1.0 Universal
+- `src/screenrun/screenrun.py` — `ScreenRun` class for starting, checking, persisting, restarting, killing, and listing Screen sessions.
+- `src/screenrun/__main__.py` — CLI entry point (`screenrun`) dispatching subcommands to `ScreenRun`.
+- `src/screenrun/__init__.py` — Exposes `ScreenRun` at the package level.
+- `test/test_screenrun.py` — Unit tests for `ScreenRun`.
